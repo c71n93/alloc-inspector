@@ -157,6 +157,7 @@ private:
                 timelimit_,
                 executable_.c_str()
             ),
+            sp::output{sp::PIPE},
             sp::error{sp::PIPE}
         );
         std::string valgrind_output{valgrind_process.communicate().second.buf.data()};
