@@ -27,3 +27,5 @@ target_compile_definitions(alloc_inspector
     PUBLIC DRRUN_EXECUTABLE="${DRRUN_EXECUTABLE}"
     PUBLIC STACK_INSPECTOR="$<TARGET_FILE:stack_inspector>"
 )
+
+add_subdirectory(test)
