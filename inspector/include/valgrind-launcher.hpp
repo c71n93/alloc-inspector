@@ -1,6 +1,7 @@
 #pragma once
 
 #include "subprocess.hpp"
+#include "util.hpp"
 #include "results.hpp"
 
 namespace inspector::valgrind {
@@ -92,30 +93,33 @@ private:
         };
     }
     static ValgrindResults obtain_single_valgrind_result(const std::string& result) {
-        // TODO: 19 is hardcode for maximum decimal digits in uint64 number
-        std::unique_ptr<char[]> heap_allocs_strbuf(new char[19]);
-        std::unique_ptr<char[]> heap_frees_strbuf(new char[19]);
-        std::unique_ptr<char[]> heap_memory_strbuf(new char[19]);
+        // Decimal UINT64_MAX: 18,446,744,073,709,551,615 (26 chars, plus one byte for NUL).
+        char heap_allocs[27];
+        char heap_frees[27];
+        char heap_memory[27];
+        int matched = 0;
         if (
             sscanf(
                 result.c_str(),
-                "total heap usage: %s allocs, %s frees, %s bytes allocated",
-                heap_allocs_strbuf.get(),
-                heap_frees_strbuf.get(),
-                heap_memory_strbuf.get()
-            ) == 0
+                "total heap usage: %26[0-9,] allocs, %26[0-9,] frees, %26[0-9,] bytes allocated%n",
+                heap_allocs, heap_frees, heap_memory, &matched
+            ) != 3 || matched == 0
             ) {
             throw valgrind_out_format_error(
                 "Wrong format of valgrind result output. Unable to read total heap usage."
             );
         }
-        return ValgrindResults{
-            util::commaNumberToInt(heap_allocs_strbuf.get()),
-            util::commaNumberToInt(heap_frees_strbuf.get()),
-            util::commaNumberToInt(heap_memory_strbuf.get()),
-            0,
-            0
-        };
+        try {
+            return ValgrindResults{
+                util::commaNumberToInt(heap_allocs),
+                util::commaNumberToInt(heap_frees),
+                util::commaNumberToInt(heap_memory),
+                0,
+                0
+            };
+        } catch (const std::invalid_argument& e) {
+            throw valgrind_out_format_error(e.what());
+        }
     }
     static std::string obtain_last_line_from_string_that_starts_with(
         const std::string& str, const std::string& starts_with

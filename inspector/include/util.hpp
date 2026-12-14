@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <charconv>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -37,7 +38,13 @@ static size_t commaNumberToInt(std::string number) {
         std::remove(number.begin(), number.end(), ','),
         number.end()
     );
-    return std::atoi(number.c_str());
+    size_t value;
+    const auto end = number.data() + number.size();
+    const auto parsed = std::from_chars(number.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) {
+        throw std::invalid_argument("Invalid or out-of-range unsigned count.");
+    }
+    return value;
 }
 
 }
