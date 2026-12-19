@@ -37,18 +37,21 @@ $ ctest
 
 This tool will show number of stack allocations in your executable:
 ```console
-$ inspector/build/stack-inspector/stack_inspector_exec <some-executable>
+$ inspector/build/stack-inspector/stack_inspector_exec [--all-modules] [--timelimit=<seconds>] <some-executable> [-- <argument>...]
 ```
 #### `alloc_inspector`
 This tool will run `stack_inspector` and `valgrind` to show summary information about stack and heap allocations:
 ```console
-$ inspector/build/alloc_inspector [--csv] [--all-modules] [--timelimit=<seconds>] <some-executable>
+$ inspector/build/alloc_inspector [--csv] [--all-modules] [--timelimit=<seconds>] <some-executable> [-- <argument>...]
 ```
 
 - `--csv` prints the results as one line of comma-separated values, in the columns of [Results](#results).
 - `--all-modules` counts stack allocations in shared libraries too, such as `libc` and `libstdc++`, just as
   `valgrind` does with heap allocations. By default, only the code of the executable itself is counted.
 - `--timelimit=<seconds>` kills `stack_inspector` or `valgrind` when it runs longer than that, 100 seconds by default.
+- `--` ends the options. Every word after it reaches the executable as an argument, unchanged and in order, under
+  both `stack_inspector` and `valgrind`. When `--` precedes the executable, as in `-- <some-executable> <argument>...`,
+  the first word after it is the executable.
 
 #### Scripts
 This tool was used to collect information about stack and heap allocations from public repositories (check 

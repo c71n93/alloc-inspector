@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
         opts.emplace(argc, argv);
     } catch (const options::options_error& e) {
         std::cerr << "error: " << e.what() << "\n"
-                  << "usage: alloc_inspector [--csv] [--all-modules] [--timelimit=<seconds>] <executable>" << std::endl;
+                  << "usage: alloc_inspector [--csv] [--all-modules] [--timelimit=<seconds>] <executable> [-- <argument>...]" << std::endl;
         return ret_code::WRONG_ARGUMENTS;
     }
     try {
@@ -35,12 +35,12 @@ int main(int argc, char *argv[]) {
                 opts->timelimit(),
                 DRRUN_EXECUTABLE,
                 STACK_INSPECTOR,
-                opts->executable(),
+                opts->command(),
                 opts->onlyFromApp()
             }.launchWithResults(),
             ValgrindLauncher{
                 opts->timelimit(),
-                opts->executable()
+                opts->command()
             }.launchWithResults()
         };
         if (opts->csv()) {

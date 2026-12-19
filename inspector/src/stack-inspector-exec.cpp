@@ -12,14 +12,14 @@ int main(int argc, char* argv[]) {
         opts.emplace(argc, argv);
     } catch (const options::options_error& e) {
         std::cerr << "error: " << e.what() << "\n"
-                  << "usage: stack_inspector_exec [--all-modules] [--timelimit=<seconds>] <executable>" << std::endl;
+                  << "usage: stack_inspector_exec [--all-modules] [--timelimit=<seconds>] <executable> [-- <argument>...]" << std::endl;
         return 1;
     }
     results::StackInspectorResults result = stack_inspector::StackInspectorLauncher{
             opts->timelimit(),
             DRRUN_EXECUTABLE,
             STACK_INSPECTOR,
-            opts->executable(),
+            opts->command(),
             opts->onlyFromApp()
         }.launchWithResults();
     std::cout << result << std::endl;
