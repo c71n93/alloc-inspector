@@ -2,6 +2,7 @@ find_package(Python COMPONENTS Interpreter REQUIRED)
 
 add_executable(greet-app resources/greet.cpp)
 add_executable(linger-app resources/linger.cpp)
+add_executable(record-app resources/record.cpp)
 
 add_executable(valgrind-heap-summary-test valgrind-heap-summary.cpp)
 target_link_libraries(valgrind-heap-summary-test PRIVATE alloc_inspector_include)
@@ -14,5 +15,7 @@ foreach(TEST ${TESTS})
             COMMAND ${Python_EXECUTABLE} ${TEST}
             $<TARGET_FILE:alloc_inspector>
             $<TARGET_FILE:greet-app>
-            $<TARGET_FILE:linger-app>)
+            $<TARGET_FILE:linger-app>
+            $<TARGET_FILE:record-app>
+            $<TARGET_FILE:stack_inspector_exec>)
 endforeach()
