@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+#include <vector>
 #include "subprocess.hpp"
 #include "util.hpp"
 #include "results.hpp"
@@ -142,8 +144,8 @@ private:
 
 class ValgrindLauncher final {
 public:
-    ValgrindLauncher(size_t timelimit, const std::string &executable)
-        : timelimit_(timelimit), executable_(executable) {}
+    ValgrindLauncher(size_t timelimit, const std::vector<std::string> &command)
+        : timelimit_(timelimit), command_(command) {}
 
     const ValgrindResults &getResults() const {
         return results_;
@@ -155,12 +157,13 @@ public:
 
 private:
     std::string runValgrind() {
+        std::vector<std::string> args{
+            "timeout", "--signal=SIGKILL", std::to_string(timelimit_),
+            "valgrind", "--trace-children=yes"
+        };
+        args.insert(args.end(), command_.begin(), command_.end());
         auto valgrind_process = sp::Popen(
-            util::stringFormat(
-                "timeout --signal=SIGKILL %d valgrind --trace-children=yes %s",
-                timelimit_,
-                executable_.c_str()
-            ),
+            args,
             sp::output{sp::PIPE},
             sp::error{sp::PIPE}
         );
@@ -179,7 +182,7 @@ private:
 
 private:
     size_t timelimit_;
-    std::string executable_;
+    std::vector<std::string> command_;
     ValgrindResults results_{0, 0, 0, 0, 0};
 };
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+#include <vector>
 #include "subprocess.hpp"
 #include "results.hpp"
 #include "util.hpp"
@@ -95,11 +97,11 @@ public:
         size_t timelimit,
         const std::string &drrun_exec,
         const std::string& stack_inspector_lib,
-        const std::string &executable,
+        const std::vector<std::string> &command,
         bool only_from_app = true
     )
         : timelimit_(timelimit), drrun_exec_(drrun_exec), stack_inspector_lib_(stack_inspector_lib),
-        executable_(executable), only_from_app_(only_from_app) {}
+        command_(command), only_from_app_(only_from_app) {}
 
     const StackInspectorResults &getResults() const {
         return results_;
@@ -111,17 +113,16 @@ public:
 
 private:
     std::string runStackInspector() {
-        auto stack_inspector_process = sp::Popen(
-            util::stringFormat(
-                "timeout --signal=SIGKILL %zu %s -c %s %s -- %s",
-                timelimit_,
-                drrun_exec_.c_str(),
-                stack_inspector_lib_.c_str(),
-                only_from_app_ ? "-only_from_app" : "",
-                executable_.c_str()
-            ),
-            sp::output{sp::PIPE}
-        );
+        std::vector<std::string> args{
+            "timeout", "--signal=SIGKILL", std::to_string(timelimit_),
+            drrun_exec_, "-c", stack_inspector_lib_
+        };
+        if (only_from_app_) {
+            args.push_back("-only_from_app");
+        }
+        args.push_back("--");
+        args.insert(args.end(), command_.begin(), command_.end());
+        auto stack_inspector_process = sp::Popen(args, sp::output{sp::PIPE});
         std::string stack_inspector_output{stack_inspector_process.communicate().first.buf.data()};
         int stack_inspector_retcode = stack_inspector_process.retcode();
         if (stack_inspector_retcode == SIGKILL) {
@@ -139,7 +140,7 @@ private:
     size_t timelimit_;
     std::string drrun_exec_;
     std::string stack_inspector_lib_;
-    std::string executable_;
+    std::vector<std::string> command_;
     bool only_from_app_;
     StackInspectorResults results_{0, 0};
 };

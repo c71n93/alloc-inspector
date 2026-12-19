@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace inspector::options {
 
@@ -15,7 +16,10 @@ public:
     Options(int argc, char* argv[]) {
         for (int i = 1; i < argc; ++i) {
             std::string arg{argv[i]};
-            if (arg == "--csv") {
+            if (arg == "--") {
+                command_.insert(command_.end(), argv + i + 1, argv + argc);
+                break;
+            } else if (arg == "--csv") {
                 csv_ = true;
             } else if (arg == "--all-modules") {
                 only_from_app_ = false;
@@ -23,19 +27,19 @@ public:
                 timelimit_ = parseTimelimit(arg.substr(std::string("--timelimit=").size()));
             } else if (arg.rfind("--", 0) == 0) {
                 throw options_error("unknown option: " + arg);
-            } else if (executable_.empty()) {
-                executable_ = arg;
+            } else if (command_.empty()) {
+                command_.push_back(arg);
             } else {
                 throw options_error("only one executable file is expected, but got also: " + arg);
             }
         }
-        if (executable_.empty()) {
+        if (command_.empty()) {
             throw options_error("executable file is required");
         }
     }
 
-    const std::string& executable() const {
-        return executable_;
+    const std::vector<std::string>& command() const {
+        return command_;
     }
     bool csv() const {
         return csv_;
@@ -62,7 +66,7 @@ private:
         return seconds;
     }
 
-    std::string executable_;
+    std::vector<std::string> command_;
     bool csv_ = false;
     bool only_from_app_ = true;
     size_t timelimit_ = 100;
