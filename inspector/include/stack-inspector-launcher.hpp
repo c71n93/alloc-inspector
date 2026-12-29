@@ -2,13 +2,12 @@
 
 #include <string>
 #include <vector>
-#include "subprocess.hpp"
+#include "timed-process.hpp"
 #include "results.hpp"
 #include "util.hpp"
 
 namespace inspector::stack_inspector {
 
-namespace sp = subprocess;
 using results::StackInspectorResults;
 
 class stack_inspector_error : public std::logic_error {
@@ -114,7 +113,6 @@ public:
 private:
     std::string runStackInspector() {
         std::vector<std::string> args{
-            "timeout", "--signal=SIGKILL", std::to_string(timelimit_),
             drrun_exec_, "-c", stack_inspector_lib_
         };
         if (only_from_app_) {
@@ -122,18 +120,14 @@ private:
         }
         args.push_back("--");
         args.insert(args.end(), command_.begin(), command_.end());
-        auto stack_inspector_process = sp::Popen(args, sp::output{sp::PIPE});
-        std::string stack_inspector_output{stack_inspector_process.communicate().first.buf.data()};
-        int stack_inspector_retcode = stack_inspector_process.retcode();
-        if (stack_inspector_retcode == SIGKILL) {
+        auto output = process::runWithTimeout(args, timelimit_, process::Output::standard);
+        if (!output) {
             throw stack_inspector_timeout_error(
-                util::stringFormat(
-                    "stack_inspector is killed due to exceeding the time limit of %ds",
-                    timelimit_
-                )
+                "stack_inspector is killed due to exceeding the time limit of " +
+                std::to_string(timelimit_) + "s"
             );
         }
-        return stack_inspector_output;
+        return std::move(*output);
     }
 
 private:

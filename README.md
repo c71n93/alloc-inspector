@@ -48,7 +48,8 @@ $ inspector/build/alloc_inspector [--csv] [--all-modules] [--timelimit=<seconds>
 - `--csv` prints the results as one line of comma-separated values, in the columns of [Results](#results).
 - `--all-modules` counts stack allocations in shared libraries too, such as `libc` and `libstdc++`, just as
   `valgrind` does with heap allocations. By default, only the code of the executable itself is counted.
-- `--timelimit=<seconds>` kills `stack_inspector` or `valgrind` when it runs longer than that, 100 seconds by default.
+- `--timelimit=<seconds>` limits each measurement to 100 seconds by default. At the deadline,
+  the launcher sends `SIGKILL` to the tool and the descendants in its process group.
 - `--` ends the options. Every word after it reaches the executable as an argument, unchanged and in order, under
   both `stack_inspector` and `valgrind`. When `--` precedes the executable, as in `-- <some-executable> <argument>...`,
   the first word after it is the executable.

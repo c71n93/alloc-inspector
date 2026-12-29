@@ -2,7 +2,6 @@
 #include <optional>
 #include "options.hpp"
 #include "util.hpp"
-#include "subprocess.hpp"
 #include "stack-inspector-launcher.hpp"
 #include "valgrind-launcher.hpp"
 
@@ -12,9 +11,9 @@ enum ret_code {
     STACK_INSPECTOR_PARSING_ERROR = 3,
     VALGRIND_PARSING_ERROR = 4,
     WRONG_ARGUMENTS = 5,
+    LAUNCH_ERROR = 6,
 };
 
-namespace sp = subprocess;
 using namespace inspector;
 using util::stringFormat;
 using stack_inspector::StackInspectorLauncher;
@@ -64,6 +63,9 @@ int main(int argc, char *argv[]) {
         std::cerr << "error: unexpected output from valgrind:\n"
                   << "the error was caused by:\n" << e.what() << std::endl;
         return ret_code::VALGRIND_PARSING_ERROR;
+    } catch (const std::system_error& e) {
+        std::cerr << "error: could not run the inspector tool: " << e.what() << std::endl;
+        return ret_code::LAUNCH_ERROR;
     }
     return 0;
 }

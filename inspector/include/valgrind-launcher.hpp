@@ -2,13 +2,12 @@
 
 #include <string>
 #include <vector>
-#include "subprocess.hpp"
+#include "timed-process.hpp"
 #include "util.hpp"
 #include "results.hpp"
 
 namespace inspector::valgrind {
 
-namespace sp = subprocess;
 using results::ValgrindResults;
 
 class valgrind_error : public std::logic_error {
@@ -158,26 +157,17 @@ public:
 private:
     std::string runValgrind() {
         std::vector<std::string> args{
-            "timeout", "--signal=SIGKILL", std::to_string(timelimit_),
             "valgrind", "--trace-children=yes"
         };
         args.insert(args.end(), command_.begin(), command_.end());
-        auto valgrind_process = sp::Popen(
-            args,
-            sp::output{sp::PIPE},
-            sp::error{sp::PIPE}
-        );
-        std::string valgrind_output{valgrind_process.communicate().second.buf.data()};
-        auto valgrind_retcode = valgrind_process.retcode();
-        if (valgrind_retcode == SIGKILL) {
+        auto output = process::runWithTimeout(args, timelimit_, process::Output::error);
+        if (!output) {
             throw valgrind_timeout_error(
-                util::stringFormat(
-                    "valgrind is killed due to exceeding the time limit of %ds",
-                    timelimit_
-                )
+                "valgrind is killed due to exceeding the time limit of " +
+                std::to_string(timelimit_) + "s"
             );
         }
-        return valgrind_output;
+        return std::move(*output);
     }
 
 private:
