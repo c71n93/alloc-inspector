@@ -8,6 +8,11 @@ add_executable(valgrind-heap-summary-test valgrind-heap-summary.cpp)
 target_link_libraries(valgrind-heap-summary-test PRIVATE alloc_inspector_include)
 add_test(NAME valgrind-heap-summary COMMAND valgrind-heap-summary-test)
 
+add_executable(timed-process-test timed-process.cpp)
+target_link_libraries(timed-process-test PRIVATE alloc_inspector_include)
+add_test(NAME timed-process COMMAND timed-process-test)
+set_tests_properties(timed-process PROPERTIES TIMEOUT 15)
+
 file(GLOB TESTS "${CMAKE_CURRENT_SOURCE_DIR}/python/*-*.py")
 foreach(TEST ${TESTS})
     get_filename_component(TEST_NAME ${TEST} NAME_WE)
